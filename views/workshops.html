@@ -1,0 +1,762 @@
+<!-- views/workshops.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La Petite Fête — Atelier Cart & Checkout</title>
+  <style>
+    :root {
+      --bg-color: #fff9fb;
+      --card-bg: #ffffff;
+      --primary-pink: #e8a5b8;
+      --accent-pink: #d47a95;
+      --text-main: #4a3b40;
+      --border-color: #f3d6de;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      margin: 0;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 950px;
+      background: var(--card-bg);
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(232, 165, 184, 0.15);
+      border: 1px solid var(--border-color);
+      margin-bottom: 30px;
+    }
+    h1 {
+      font-size: 26px;
+      color: var(--accent-pink);
+      margin-top: 0;
+      text-align: center;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #8c727b;
+      font-size: 14px;
+      margin-bottom: 25px;
+    }
+    #alert-banner {
+      display: none;
+      padding: 12px 18px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+    }
+    .alert-success {
+      background-color: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #c8e6c9;
+    }
+    .alert-error {
+      background-color: #ffebee;
+      color: #c62828;
+      border: 1px solid #ffcdd2;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 14px;
+    }
+    th {
+      background-color: #fdf2f5;
+      color: var(--accent-pink);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 12px;
+      letter-spacing: 0.8px;
+    }
+    tr:hover {
+      background-color: #fef6f8;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      background-color: #fce4ec;
+      color: #c25277;
+    }
+    .badge-available {
+      background-color: #e8f5e9;
+      color: #2e7d32;
+    }
+    .btn-hold {
+      background-color: var(--primary-pink);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+    .btn-hold:hover {
+      background-color: var(--accent-pink);
+    }
+    .btn-hold:disabled {
+      background-color: #e0d0d6;
+      cursor: not-allowed;
+    }
+    .cart-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      padding: 16px 20px;
+      background-color: #fdf2f5;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+    .cart-total {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent-pink);
+    }
+    /* Backend Inspector Panel */
+    .backend-panel {
+      background: #1e1e24;
+      color: #d4d4d4;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+      font-size: 13px;
+      border: 1px solid #332d32;
+    }
+    .backend-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #332d32;
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+      color: #e8a5b8;
+      font-weight: 600;
+    }
+    .terminal-logs {
+      background: #141417;
+      padding: 12px;
+      border-radius: 8px;
+      height: 140px;
+      overflow-y: auto;
+      font-size: 12px;
+      color: #9cdcfe;
+      border: 1px solid #28242a;
+    }
+    .log-entry {
+      margin-bottom: 6px;
+      border-left: 2px solid #e8a5b8;
+      padding-left: 8px;
+    }
+    .schema-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 15px;
+    }
+    .schema-box {
+      background: #141417;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #28242a;
+      font-size: 11px;
+    }
+    .schema-box h4 {
+      color: #ce9178;
+      margin: 0 0 8px 0;
+    }
+    /* Modal Styles */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(74, 59, 64, 0.4);
+      backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal-card {
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 15px 35px rgba(232, 165, 184, 0.25);
+      border: 1px solid var(--border-color);
+    }
+    .modal-card h2 {
+      color: var(--accent-pink);
+      margin-top: 0;
+      font-size: 22px;
+      font-weight: 500;
+      text-align: center;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #8c727b;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 14px;
+      box-sizing: border-box;
+      outline: none;
+      background-color: #fff9fb;
+    }
+    .form-row {
+      display: flex;
+      gap: 10px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 25px;
+    }
+    .btn-secondary {
+      background-color: #f3d6de;
+      color: var(--text-main);
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 12px;
+      color: #b598a2;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Workshop Inventory Table Container -->
+  <div class="container">
+    <h1>🎀 La Petite Fête — Atelier Inventory</h1>
+    <div class="subtitle"><i>Live database view of upcoming exclusive country club events & ticket availability.</i></div>
+
+    <div id="alert-banner"></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Event Title & Venue</th>
+          <th>Available Seats</th>
+          <th>Price</th>
+          <th>Starts At</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="workshop-table-body">
+        <!-- Rows injected dynamically -->
+      </tbody>
+    </table>
+    <div class="footer">✨ Secure Database-Backed Ticketing System &bull; Powered by Node.js & PostgreSQL</div>
+  </div>
+
+  <!-- Cart & Active Reservations Container -->
+  <div class="container">
+    <h1>🌸 My Cart & Active Reservations</h1>
+    <div class="subtitle"><i>Select held slots to proceed with secure checkout & payment.</i></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 40px;"><input type="checkbox" id="select-all" onclick="toggleSelectAll(this)"></th>
+          <th>Event / Reservation ID</th>
+          <th>Status</th>
+          <th>Seats</th>
+          <th>Price</th>
+          <th>Hold Expiry Timer</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="reservations-table-body">
+        <!-- User reservations injected dynamically -->
+      </tbody>
+    </table>
+
+    <div class="cart-summary">
+      <div class="cart-total" id="cart-total-text">Selected Total: $0.00</div>
+      <button class="btn-hold" id="checkout-btn" onclick="openCheckoutModal()" disabled style="padding: 10px 20px; font-size: 14px;">Proceed to Checkout 💳</button>
+    </div>
+
+    <!-- Live PostgreSQL & Backend Architecture Inspector -->
+    <div class="backend-panel">
+      <div class="backend-header">
+        <span>⚙️ Live PostgreSQL & Backend Architecture Inspector</span>
+        <span style="font-size: 11px; color: #4ec9b0;">● Connected (Pool Size: 10 / Idle: 9)</span>
+      </div>
+      <div style="margin-bottom: 10px; font-size: 12px; color: #ce9178;">Real-time SQL transaction logs & concurrency locking:</div>
+      <div class="terminal-logs" id="terminal-logs">
+        <div class="log-entry">[INIT] Database pool initialized with node-postgres (pg).</div>
+        <div class="log-entry">[READY] Background expiration worker active (running every 60s).</div>
+      </div>
+      <div class="schema-grid">
+        <div class="schema-box">
+          <h4>📊 Table: workshops</h4>
+          <div>id (UUID, PK)</div>
+          <div>title, venue_name, capacity</div>
+          <div>available_seats, price_cents, starts_at</div>
+        </div>
+        <div class="schema-box">
+          <h4>🔒 Table: reservations</h4>
+          <div>id (UUID, PK), user_id</div>
+          <div>workshop_id (FK -> workshops.id)</div>
+          <div>seat_count, status ('HELD'|'CONFIRMED'|'CANCELLED')</div>
+          <div>expires_at, created_at</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+<!-- Confirmed Tickets Container -->
+<div class="container">
+  <h1>🎟️ My Confirmed Tickets</h1>
+  <div class="subtitle">
+    <i>Your purchased tickets are safely recorded here.</i>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Event</th>
+        <th>Venue</th>
+        <th>Date</th>
+        <th>Seats</th>
+        <th>Total Paid</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="confirmed-tickets-body">
+      <tr>
+        <td colspan="6" style="text-align:center;">
+          Loading confirmed tickets...
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+
+  <!-- Simulated Payment Modal -->
+  <div class="modal-overlay" id="payment-modal">
+    <div class="modal-card">
+      <h2>Secure Checkout 🌸</h2>
+      <div class="subtitle" style="margin-bottom: 20px;">Simulating Stripe / Country Club Billing</div>
+      
+      <div class="form-group">
+        <label>Cardholder Name</label>
+        <input type="text" value="Lady Kumaran Yoshita" id="cc-name">
+      </div>
+      <div class="form-group">
+        <label>Card Number</label>
+        <input type="text" value="•••• •••• •••• 4242" id="cc-num">
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex: 1;">
+          <label>Expiry Date</label>
+          <input type="text" value="12/28" id="cc-exp">
+        </div>
+        <div class="form-group" style="flex: 1;">
+          <label>CVV</label>
+          <input type="text" value="888" id="cc-cvv">
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeCheckoutModal()">Cancel</button>
+        <button class="btn-hold" onclick="processPayment()" style="background-color: #2e7d32;">Pay & Confirm Tickets ✨</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MOCK_USER_ID = "a0000000-0000-0000-0000-000000000001";
+    const activeTimers = {};
+    let userReservationsData = [];
+
+    function logBackendQuery(queryText) {
+      const logs = document.getElementById('terminal-logs');
+      if (!logs) return;
+      const timestamp = new Date().toLocaleTimeString();
+      const div = document.createElement('div');
+      div.className = 'log-entry';
+      div.innerHTML = `<span style="color: #6a9955;">[${timestamp}]</span> ${queryText}`;
+      logs.appendChild(div);
+      logs.scrollTop = logs.scrollHeight;
+    }
+
+    function showAlert(message, isError = false) {
+      const banner = document.getElementById('alert-banner');
+      banner.textContent = message;
+      banner.className = isError ? 'alert-error' : 'alert-success';
+      banner.style.display = 'block';
+      setTimeout(() => { banner.style.display = 'none'; }, 6000);
+    }
+
+    function startReservationCountdown(expiresAt, displayElementId, reservationId) {
+      if (activeTimers[reservationId]) {
+        clearInterval(activeTimers[reservationId]);
+      }
+
+      const targetTime = new Date(expiresAt).getTime();
+
+      activeTimers[reservationId] = setInterval(() => {
+        const display = document.getElementById(displayElementId);
+        if (!display) {
+          clearInterval(activeTimers[reservationId]);
+          return;
+        }
+
+        const now = Date.now();
+        const distance = targetTime - now;
+
+        if (distance < 0) {
+          clearInterval(activeTimers[reservationId]);
+          display.textContent = "⏱️ Hold Expired";
+          display.style.color = "#c62828";
+          loadWorkshops();
+          loadUserReservations();
+          return;
+        }
+
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        display.textContent = `⏱️ ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+      }, 1000);
+    }
+
+    async function holdSeat(workshopId) {
+      logBackendQuery(`BEGIN TRANSACTION; SELECT * FROM workshops WHERE id = '${workshopId.slice(0,8)}...' FOR UPDATE;`);
+      try {
+        const response = await fetch(`/api/v1/workshops/${workshopId}/hold`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: MOCK_USER_ID, seatCount: 1 })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          logBackendQuery(`ROLLBACK; -- Error: ${data.error}`);
+          showAlert(data.error || 'Failed to hold seat.', true);
+          return;
+        }
+
+        logBackendQuery(`UPDATE workshops SET available_seats = available_seats - 1; INSERT INTO reservations (status='HELD'); COMMIT;`);
+        showAlert(`🎉 Seat successfully held and added to cart!`);
+        await loadWorkshops();
+        await loadUserReservations();
+      } catch (err) {
+        console.error('Hold error:', err);
+        logBackendQuery(`ROLLBACK; -- Network error`);
+        showAlert('Network error while holding seat.', true);
+      }
+    }
+
+    async function loadWorkshops() {
+      try {
+        const response = await fetch('/api/v1/workshops');
+        const workshops = await response.json();
+        const tbody = document.getElementById('workshop-table-body');
+        
+        tbody.innerHTML = '';
+        workshops.forEach(w => {
+          const row = document.createElement('tr');
+          const priceFormatted = `$${(w.price_cents / 100).toFixed(2)}`;
+          
+          const dateObj = new Date(w.starts_at);
+          const dateOnly = dateObj.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+          const timeOnly = dateObj.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+
+          const seatClass = w.available_seats > 0 ? 'badge badge-available' : 'badge';
+          const isSoldOut = w.available_seats <= 0;
+
+          row.innerHTML = `
+            <td>
+              <strong>${w.title}</strong><br>
+              <small style="color:#8c727b">${w.venue_name}</small>
+            </td>
+            <td><span class="${seatClass}">${w.available_seats} seats left</span></td>
+            <td>${priceFormatted}</td>
+            <td>
+              ${dateOnly}<br>
+              <small style="color:#8c727b; font-weight: 500;">${timeOnly}</small>
+            </td>
+            <td>
+              <button class="btn-hold" onclick="holdSeat('${w.id}')" ${isSoldOut ? 'disabled' : ''}>
+                ${isSoldOut ? 'Sold Out' : 'Hold 1 Seat'}
+              </button>
+            </td>
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (err) {
+        console.error('Failed to load workshops', err);
+      }
+    }
+
+    async function loadUserReservations() {
+      try {
+        const response = await fetch(`/api/v1/users/${MOCK_USER_ID}/reservations`);
+        const tbody = document.getElementById('reservations-table-body');
+        if (!tbody) return;
+
+        if (!response.ok) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #b598a2;">No active reservations found.</td></tr>`;
+          return;
+        }
+        
+        userReservationsData = await response.json();
+        tbody.innerHTML = '';
+
+        if (!Array.isArray(userReservationsData) || userReservationsData.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #b598a2;">Your cart is currently empty. Hold a seat above to begin!</td></tr>`;
+          updateCartSummary();
+          return;
+        }
+
+        userReservationsData.forEach(res => {
+          const row = document.createElement('tr');
+          const isHeld = res.status === 'HELD';
+          const priceFormatted = res.price_cents ? `$${((res.price_cents * res.seat_count) / 100).toFixed(2)}` : '$0.00';
+          const timerElementId = `cart-timer-${res.id}`;
+
+          row.innerHTML = `
+            <td>${isHeld ? `<input type="checkbox" class="cart-checkbox" value="${res.id}" onclick="updateCartSummary()">` : ''}</td>
+            <td>
+              <strong>${res.title || 'Exclusive Workshop'}</strong><br>
+              <code>ID: ${res.id.slice(0, 8)}...</code>
+            </td>
+            <td><span class="badge ${isHeld ? '' : 'badge-available'}">${res.status}</span></td>
+            <td>${res.seat_count} seat(s)</td>
+            <td>${priceFormatted}</td>
+            <td>
+              ${isHeld ? `<span id="${timerElementId}" style="font-weight: 600; color: #d47a95;">Calculated...</span>` : '—'}
+            </td>
+            <td>
+              ${isHeld ? `
+                <button class="btn-hold" style="background-color: #c62828; padding: 6px 12px; font-size: 12px;" onclick="cancelReservation('${res.id}')">Remove</button>
+              ` : '<small style="color: #2e7d32; font-weight: 600;">Paid & Confirmed 🌸</small>'}
+            </td>
+          `;
+          tbody.appendChild(row);
+
+          if (isHeld && res.expires_at) {
+            startReservationCountdown(res.expires_at, timerElementId, res.id);
+          }
+        });
+        updateCartSummary();
+      } catch (err) {
+        console.error('Failed to load user reservations', err);
+      }
+    }
+
+    function toggleSelectAll(master) {
+      const checkboxes = document.querySelectorAll('.cart-checkbox');
+      checkboxes.forEach(cb => cb.checked = master.checked);
+      updateCartSummary();
+    }
+
+    function updateCartSummary() {
+      const checkboxes = document.querySelectorAll('.cart-checkbox:checked');
+      let totalCents = 0;
+      let count = 0;
+
+      checkboxes.forEach(cb => {
+        const res = userReservationsData.find(r => r.id === cb.value);
+        if (res && res.price_cents) {
+          totalCents += (res.price_cents * res.seat_count);
+          count++;
+        }
+      });
+
+      const totalFormatted = `$${(totalCents / 100).toFixed(2)}`;
+      document.getElementById('cart-total-text').textContent = `Selected (${count} items): ${totalFormatted}`;
+      document.getElementById('checkout-btn').disabled = count === 0;
+    }
+
+    function openCheckoutModal() {
+      document.getElementById('payment-modal').style.display = 'flex';
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('payment-modal').style.display = 'none';
+    }
+
+
+async function loadConfirmedTickets() {
+  try {
+    const response = await fetch(
+      `/api/v1/users/${MOCK_USER_ID}/tickets`
+    );
+
+    const tbody = document.getElementById('confirmed-tickets-body');
+
+    if (!response.ok) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" style="text-align:center;">
+            Could not load confirmed tickets.
+          </td>
+        </tr>`;
+      return;
+    }
+
+    const tickets = await response.json();
+    tbody.innerHTML = '';
+
+    if (tickets.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" style="text-align:center; color:#b598a2;">
+            No confirmed tickets yet. Your next lovely event awaits! 🌸
+          </td>
+        </tr>`;
+      return;
+    }
+
+    tickets.forEach(ticket => {
+      const row = document.createElement('tr');
+
+      const date = new Date(ticket.starts_at);
+      const formattedDate = date.toLocaleDateString(undefined, {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+
+      const totalPaid =
+        (ticket.price_cents * ticket.seat_count / 100).toFixed(2);
+
+      row.innerHTML = `
+        <td><strong>${ticket.title}</strong></td>
+        <td>${ticket.venue_name}</td>
+        <td>${formattedDate}</td>
+        <td>${ticket.seat_count}</td>
+        <td>$${totalPaid}</td>
+        <td>
+          <span class="badge badge-available">
+            🎀 CONFIRMED
+          </span>
+        </td>
+      `;
+
+      tbody.appendChild(row);
+    });
+  } catch (err) {
+    console.error('Failed to load confirmed tickets:', err);
+  }
+}
+
+    async function processPayment() {
+      const checkboxes = document.querySelectorAll('.cart-checkbox:checked');
+      if (checkboxes.length === 0) return;
+
+      closeCheckoutModal();
+      logBackendQuery(`BEGIN TRANSACTION; UPDATE reservations SET status = 'CONFIRMED' WHERE id IN (...); COMMIT;`);
+
+      try {
+        const promises = Array.from(checkboxes).map(cb => 
+          fetch(`/api/v1/reservations/${cb.value}/confirm`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+          })
+        );
+
+        
+const responses = await Promise.all(promises);
+
+// Check whether every reservation was actually confirmed
+const results = await Promise.all(
+  responses.map(response => response.json())
+);
+
+const failed = responses.find(response => !response.ok);
+
+if (failed) {
+  const errorData = results[responses.indexOf(failed)];
+  throw new Error(errorData.error || 'Payment confirmation failed');
+}
+
+logBackendQuery(`[SUCCESS] Reservations confirmed.`);
+showAlert(`✨ Payment successful! Your tickets have been confirmed.`);
+
+await loadWorkshops();
+await loadUserReservations();
+await loadConfirmedTickets();
+
+      } catch (err) {
+        console.error('Payment error:', err);
+        logBackendQuery(`[ERROR] Payment transaction failed / rolled back.`);
+        showAlert('Error processing payment.', true);
+      }
+    }
+
+    async function cancelReservation(reservationId) {
+      logBackendQuery(`BEGIN TRANSACTION; DELETE FROM reservations WHERE id = '${reservationId.slice(0,8)}...'; UPDATE workshops SET available_seats = available_seats + 1; COMMIT;`);
+      try {
+        const response = await fetch(`/api/v1/reservations/${reservationId}/cancel`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          logBackendQuery(`ROLLBACK; -- Failed to cancel`);
+          showAlert(data.error || 'Failed to remove reservation.', true);
+          return;
+        }
+        logBackendQuery(`[SUCCESS] Hold cancelled, seats returned to pool.`);
+        showAlert(`🗑️ Item removed from cart and seats restored.`);
+        await loadWorkshops();
+        await loadUserReservations();
+      } catch (err) {
+        logBackendQuery(`ROLLBACK; -- Network error`);
+        showAlert('Network error removing reservation.', true);
+      }
+    }
+
+    loadWorkshops();
+    loadUserReservations();
+    loadConfirmedTickets();
+  </script>
+
+</body>
+</html>
